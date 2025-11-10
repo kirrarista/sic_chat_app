@@ -61,7 +61,9 @@ export class ApiChatService implements ChatService {
     });
     // 6. Handle non-ok responses by throwing an error with status and message
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}. ${response.statusText}`);
+      const errorData = await response.json();
+      const errorMessage = errorData.error || errorData.errors?.[0] || response.statusText;
+      throw new Error(`Request failed: ${response.status}. ${errorMessage}`);
     }
     // 7. Return the parsed JSON response
     const data = await response.json();
@@ -200,7 +202,7 @@ export class ApiChatService implements ChatService {
     // 1. Make a request to the appropriate endpoint
     const response = await this.makeRequest<ExpertProfile>(`/expert/profile`, {
       method: 'PUT',
-      body: JSON.stringify(request),      
+      body: JSON.stringify(request),
     });
     // 2. Return the updated expert profile object
     return response;
